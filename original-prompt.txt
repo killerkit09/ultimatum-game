@@ -1,0 +1,6 @@
+Build a single-file HTML website for a behavioural economics experiment called the "Ultimatum Game" (SEU332 Behavioural Game, Group 8).
+- Responsive, white glassmorphism theme, small mouse spotlight, hover bounce, smooth page transitions.
+- 2 players on the same screen. 3 rounds: RM100 (Player 1 proposes), RM60 (Player 2 proposes), RM30 (Player 1 proposes). Accept ends the game; reject goes to the next round; reject in round 3 = both RM0.
+- Pages: Introduction -> Demographics (Player 1 then Player 2, 11 questions: Q1-Q6 tick cards, Q7-Q11 smooth sliders) -> Explanation -> Game (draggable offer slider, face-down flip card for the offer, green Accept / red Reject, pass-the-device screens) -> Summary of this game (tick/cross per round, final result and amounts) -> Overall dashboard (filter All/Accepted/Rejected, stats, small chart, table, Download Excel).
+- Anonymous: no personal identifiers collected.
+(Full detailed version of this prompt is in the chat history with Claude.)

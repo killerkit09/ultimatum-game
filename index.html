@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ultimatum Game – SEU332 Group 8</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--ink:#1f2540;--mut:#6b7190;--acc:#6c63ff;--ok:#1fa971;--no:#e5484d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#fff;color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;display:flex;justify-content:center;
+background-image:radial-gradient(circle at 15% 20%,#e9e6ff 0,transparent 35%),radial-gradient(circle at 85% 80%,#ffe6f0 0,transparent 35%)}
+#spot{position:fixed;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(108,99,255,.22),transparent 70%);z-index:0;left:-200px;top:0}
+#app{position:relative;z-index:1;width:100%;max-width:720px;padding:24px 16px 48px;animation:in .45s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card{background:rgba(255,255,255,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 32px rgba(80,70,160,.14);border-radius:22px;padding:22px;margin:14px 0}
+.top{text-align:center;color:var(--mut);font-size:.9rem;letter-spacing:.04em;margin-top:8px}
+h1{font-size:clamp(2.2rem,8vw,3.4rem);text-align:center;margin:6px 0;background:linear-gradient(90deg,#6c63ff,#ff6fa5);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{margin:0 0 10px}.cap{text-align:center;color:var(--mut);margin:0 0 8px}
+p{line-height:1.6;margin:.6em 0}
+.b{transition:transform .25s cubic-bezier(.34,1.7,.5,1),box-shadow .25s,background .2s;cursor:pointer}
+.b:hover{transform:translateY(-4px) scale(1.04)}.b:active{transform:scale(.95)}
+.btn{display:block;margin:18px auto 0;padding:13px 34px;border:0;border-radius:99px;background:linear-gradient(90deg,#6c63ff,#8b7bff);color:#fff;font-size:1.05rem;font-weight:600;box-shadow:0 6px 18px rgba(108,99,255,.35)}
+.btn:disabled{opacity:.4;pointer-events:none}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.opt{padding:14px;border-radius:14px;background:#fff;border:2px solid #e4e2f7;display:flex;justify-content:space-between;align-items:center;font-size:1rem}
+.opt.on{border-color:var(--acc);background:#f1efff}.opt .tk{opacity:0;color:var(--acc);font-weight:700;transition:opacity .2s}.opt.on .tk{opacity:1}
+.bar{height:8px;background:#e8e6f7;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#6c63ff,#ff6fa5);transition:width .5s ease}
+.tag{display:inline-block;padding:4px 12px;border-radius:99px;background:#efecff;color:var(--acc);font-weight:600;font-size:.85rem}
+.sl{margin:26px 0 8px}.big{font-size:2.6rem;font-weight:700;text-align:center;color:var(--acc);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:10px;border-radius:9px;appearance:none;-webkit-appearance:none;background:linear-gradient(90deg,#c9c4ff,#ffc1d8);outline:0;margin:14px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid var(--acc);box-shadow:0 3px 10px rgba(0,0,0,.2);transition:transform .2s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--acc)}
+.ends{display:flex;justify-content:space-between;gap:12px;color:var(--mut);font-size:.85rem}.ends span:last-child{text-align:right}
+.split{display:flex;gap:10px;text-align:center}.split div{flex:1;padding:12px;border-radius:14px;background:#fff}.split b{display:block;font-size:1.6rem;color:var(--acc)}
+.flip{perspective:900px;width:230px;height:150px;margin:18px auto}.fi{position:relative;width:100%;height:100%;transition:transform .8s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.fc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;box-shadow:0 10px 26px rgba(80,70,160,.25)}
+.f1{background:linear-gradient(135deg,#6c63ff,#ff6fa5);color:#fff;font-size:3rem}.f2{background:#fff;transform:rotateY(180deg);font-size:2.2rem;color:var(--acc)}
+.ad{display:flex;gap:16px;justify-content:center;margin-top:10px}
+.ac{width:130px;padding:16px 10px;border:0;border-radius:20px;color:#fff;font-size:1.05rem;font-weight:700}.ac span{display:block;font-size:2.2rem}
+.acc{background:var(--ok);box-shadow:0 6px 16px rgba(31,169,113,.4)}.rej{background:var(--no);box-shadow:0 6px 16px rgba(229,72,77,.4)}
+.pass{text-align:center;padding:50px 20px}.pass .em{font-size:3rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{padding:8px 6px;text-align:center;border-bottom:1px solid #eceaf8;white-space:nowrap}th{color:var(--mut);font-weight:600}
+.wrap{overflow-x:auto}.y{color:var(--ok);font-weight:700}.n{color:var(--no);font-weight:700}
+.fl{display:flex;gap:10px;justify-content:center;margin:6px 0 14px}
+.fb{padding:10px 18px;border-radius:99px;background:#fff;border:2px solid #e4e2f7;font-weight:600;display:flex;gap:6px;align-items:center}.fb.on{border-color:var(--acc);background:#f1efff;color:var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}.stats div{background:#fff;border-radius:14px;padding:10px}.stats b{display:block;font-size:1.5rem;color:var(--acc)}
+.cr{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:.85rem}.cr .bar{flex:1}.cr em{width:22px;font-style:normal;text-align:right}
+</style></head>
+<body><div id="spot"></div><div id="app"></div>
+<script>
+const R=[{n:1,pot:100,p:1},{n:2,pot:60,p:2},{n:3,pot:30,p:1}];
+const Q=[
+{t:"Age",o:["Below 20","21-40","41-60","61-80"]},
+{t:"Gender",o:["Male","Female"]},
+{t:"Occupation",o:["Student","Private Employee","Government Employee","Self-employed","Unemployed"]},
+{t:"Education Level",o:["Primary School","Secondary School","Diploma","Degree","Master","PhD"]},
+{t:"Monthly Income",o:["Below RM1500","RM1500-RM3000","RM3001-RM4500","RM4501-RM6000","Above RM6000"]},
+{t:"Marital Status",o:["Single","Married","Divorced"]},
+{t:"Should incomes be more equal, or should individual effort decide income?",s:[1,10,"Incomes should be more equal","Individual effort should decide"]},
+{t:"Everyone should receive an equal share of resources.",s:[1,5,"Strongly disagree","Strongly agree"]},
+{t:"People who work harder should be rewarded more.",s:[1,5,"Strongly disagree","Strongly agree"]},
+{t:"In general, can most people be trusted, or do you need to be careful?",s:[0,100,"Need to be very careful","Most people can be trusted"]},
+{t:"How much do you trust people you meet for the first time?",s:[1,5,"Not at all","Completely"]}];
+const S={step:"intro",p:1,q:0,demo:{1:{},2:{}},ri:0,rounds:[],offer:0,keep:0};
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let DB=null,filt="all";
+try{claude.use("db").then(d=>DB=d).catch(()=>{})}catch(e){}
+document.addEventListener("pointermove",e=>{const s=$("spot");s.style.left=e.clientX+"px";s.style.top=e.clientY+"px"});
+function mount(h){const a=$("app");a.style.animation="none";a.offsetHeight;a.style.animation="";a.innerHTML=h;scrollTo(0,0)}
+function slider(min,max,val,fmt,cb){
+ const rg=$("rg"),bv=$("bv");let cur=val,tgt=val,raf=0;
+ const tick=()=>{cur+=(tgt-cur)*.25;if(Math.abs(tgt-cur)<.02)cur=tgt;bv.textContent=fmt(Math.round(cur));if(cur!==tgt)raf=requestAnimationFrame(tick)};
+ rg.oninput=()=>{tgt=+rg.value;cb(tgt);cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)};
+ bv.textContent=fmt(val);cb(val)}
+const sliderHtml=(a,b,c,d,v)=>`<div class="sl"><div class="big" id="bv"></div><input id="rg" type="range" min="${a}" max="${b}" value="${v}" step="1"><div class="ends"><span>${esc(c)}</span><span>${esc(d)}</span></div></div>`;
+
+function intro(){mount(`<div class="top">SEU332 Behavioural Game (Group 8)</div><h1>Ultimatum Game</h1><p class="cap">How Would You Split RM100? Exploring Fairness and Reciprocity in Action</p>
+<div class="card"><p>We are <b>(Group 8 from SEU332 Behavioural Game)</b>. We are conducting an Ultimatum Game experiment to study how individuals make financial decisions, perceive fairness, and respond to social preferences when dividing a shared sum of money across different demographic backgrounds.</p>
+<p>This game requires 2 players to play together to propose and respond to an allocation of RM100.</p>
+<p>Participation is voluntary and anonymous. No personally identifying information is collected, and answers are used for academic purposes only.</p></div>
+<button class="btn b" id="go">Start</button>`);$("go").onclick=()=>{S.step="demo";S.p=1;S.q=0;demo()}}
+
+function demo(){
+ const q=Q[S.q],n=S.q+1;let val=S.demo[S.p][S.q];
+ let body;
+ if(q.o)body=`<div class="opts">${q.o.map((o,i)=>`<div class="opt b${val===o?" on":""}" data-v="${esc(o)}"><span>${esc(o)}</span><span class="tk">✓</span></div>`).join("")}</div>`;
+ else body=sliderHtml(q.s[0],q.s[1],q.s[2],q.s[3],val??Math.round((q.s[0]+q.s[1])/2));
+ mount(`<div class="top">Demographics · <span class="tag">Player ${S.p}</span></div>
+ <div class="card"><div class="bar"><i style="width:${(n-1)/Q.length*100}%"></i></div><p style="color:var(--mut);margin-bottom:0">Question ${n} of ${Q.length}</p>
+ <h2>${n}. ${esc(q.t)}</h2>${body}<button class="btn b" id="nx" ${q.o&&val===undefined?"disabled":""}>${n===Q.length?"Finish":"Next"}</button></div>`);
+ if(q.o)document.querySelectorAll(".opt").forEach(e=>e.onclick=()=>{S.demo[S.p][S.q]=e.dataset.v;document.querySelectorAll(".opt").forEach(x=>x.classList.toggle("on",x===e));$("nx").disabled=false});
+ else slider(q.s[0],q.s[1],val??Math.round((q.s[0]+q.s[1])/2),v=>v,v=>S.demo[S.p][S.q]=v);
+ $("nx").onclick=()=>{if(S.q<Q.length-1){S.q++;demo()}else if(S.p===1){passTo(2,"Player 2 will now answer the demographic questions.",()=>{S.p=2;S.q=0;demo()})}else explain()}}
+
+function passTo(who,msg,next){mount(`<div class="card pass"><div class="em">📱</div><h2>Pass the device to Player ${who}</h2><p>${esc(msg)}</p><button class="btn b" id="rd">I’m Player ${who} – ready</button></div>`);$("rd").onclick=next}
+
+function explain(){mount(`<h2 style="text-align:center;margin-top:10px">How the game works</h2>
+<div class="card"><p>Player 1 and Player 2 play together to divide a sum of money. There are <b>3 rounds</b>, and the amount gets <b>smaller</b> each round (RM100 → RM60 → RM30). In every round, one player decides how much to keep and how much to offer, and the other player decides whether to accept or reject.</p></div>
+<div class="card"><span class="tag">Round 1 · RM100</span><p>Player 1 decides first (how much to keep and how much to offer Player 2). If Player 2 accepts, the game ends. If Player 2 rejects, go to Round 2.</p></div>
+<div class="card"><span class="tag">Round 2 · RM60</span><p>Player 2 decides. If Player 1 accepts, the game ends. If Player 1 rejects, continue to Round 3.</p></div>
+<div class="card"><span class="tag">Round 3 · RM30</span><p>Player 1 decides. If Player 2 accepts, both receive the proposed amounts. If rejected, both receive RM0.</p></div>
+<div class="card" style="border-color:#ffc9cc"><b>Note:</b> If both players reject until the last round, neither player gets any money.</div>
+<button class="btn b" id="go">Start Game</button>`);$("go").onclick=()=>{S.ri=0;S.rounds=[];passTo(1,"Player 1 will make the first offer. Player 2, please look away.",propose)}}
+
+function propose(){
+ const r=R[S.ri],o=r.p===1?2:1;
+ mount(`<div class="top">Round ${r.n} of 3</div><h1 style="font-size:2.4rem">RM${r.pot}</h1>
+ <div class="card"><span class="tag">Player ${r.p} proposes</span><h2 style="margin-top:10px">How much will you keep?</h2>
+ ${sliderHtml(0,r.pot,"RM0","RM"+r.pot,Math.round(r.pot/2))}
+ <div class="split"><div>You keep<b id="k"></b></div><div>Player ${o} gets<b id="o"></b></div></div>
+ <button class="btn b" id="sb">Submit offer</button></div>`);
+ slider(0,r.pot,Math.round(r.pot/2),v=>"RM"+v,v=>{S.keep=v;S.offer=r.pot-v;$("k").textContent="RM"+v;$("o").textContent="RM"+(r.pot-v)});
+ $("sb").onclick=()=>passTo(o,"You have received an offer. Flip the card to reveal it.",respond)}
+
+function respond(){
+ const r=R[S.ri],o=r.p===1?2:1;
+ mount(`<div class="top">Round ${r.n} of 3 · Pot RM${r.pot}</div><div class="card" style="text-align:center"><span class="tag">Player ${o} responds</span>
+ <p>Tap the card to reveal Player ${r.p}’s offer.</p>
+ <div class="flip b" id="fl"><div class="fi"><div class="fc f1">?</div><div class="fc f2"><small style="font-size:.9rem;color:var(--mut)">Offer to you</small>RM${S.offer}</div></div></div>
+ <div id="ds" style="visibility:hidden"><p>You would get <b>RM${S.offer}</b>; Player ${r.p} keeps <b>RM${S.keep}</b>.${r.n===3?"<br><small>If you reject, both players get RM0.</small>":""}</p>
+ <div class="ad"><button class="ac acc b" id="ay"><span>✓</span>Accept</button><button class="ac rej b" id="rj"><span>✗</span>Reject</button></div></div></div>`);
+ $("fl").onclick=()=>{$("fl").classList.add("on");setTimeout(()=>$("ds").style.visibility="visible",700)};
+ const dec=a=>{S.rounds.push({n:r.n,pot:r.pot,proposer:r.p,keep:S.keep,offer:S.offer,accepted:a});
+  if(a||S.ri===2)finish();else{S.ri++;const nr=R[S.ri];passTo(nr.p,`Round ${r.n} was rejected. Player ${nr.p} will now make an offer in Round ${nr.n} (RM${nr.pot}).`,propose)}};
+ $("ay").onclick=()=>dec(true);$("rj").onclick=()=>dec(false)}
+
+function result(rs){const a=rs.find(x=>x.accepted);if(!a)return{res:"Rejected",a1:0,a2:0,rd:0};
+ return{res:"Accepted",rd:a.n,a1:a.proposer===1?a.keep:a.offer,a2:a.proposer===2?a.keep:a.offer}}
+async function finish(){
+ const rs=result(S.rounds),g={id:"G"+Date.now().toString(36).toUpperCase(),t:Date.now(),d1:S.demo[1],d2:S.demo[2],rounds:S.rounds,...rs};
+ S.last=g;
+ try{const l=JSON.parse(localStorage.getItem("ug_games")||"[]");l.push(g);localStorage.setItem("ug_games",JSON.stringify(l))}catch(e){}
+ try{if(DB)await DB.collection("games").doc(g.id).set({json:JSON.stringify(g)})}catch(e){}
+ summary(g)}
+
+function summary(g){
+ const row=n=>{const r=g.rounds.find(x=>x.n===n);return r?`<tr><td>Round ${n} (RM${r.pot})</td><td>Player ${r.proposer}</td><td>RM${r.offer}</td><td class="${r.accepted?"y":"n"}">${r.accepted?"✓ Accepted":"✗ Rejected"}</td></tr>`:`<tr><td>Round ${n} (RM${R[n-1].pot})</td><td>–</td><td>–</td><td>–</td></tr>`};
+ mount(`<h1 style="font-size:2.4rem">Game Summary</h1>
+ <div class="card"><div class="wrap"><table><tr><th>Round</th><th>Proposer</th><th>Offer to other</th><th>Decision</th></tr>${row(1)}${row(2)}${row(3)}</table></div></div>
+ <div class="card" style="text-align:center"><h2>Final result: <span class="${g.res==="Accepted"?"y":"n"}">${g.res}</span>${g.rd?` (Round ${g.rd})`:""}</h2>
+ <div class="split"><div>Player 1 receives<b>RM${g.a1}</b></div><div>Player 2 receives<b>RM${g.a2}</b></div></div>
+ ${g.res==="Rejected"?"<p>Both players rejected until the last round, so neither receives any money.</p>":""}</div>
+ <button class="btn b" id="db">📊 View overall dashboard</button>`);$("db").onclick=dash}
+
+async function loadAll(){
+ let l=[];try{if(localStorage.getItem("ug_reset")!=="1"){localStorage.removeItem("ug_games");localStorage.setItem("ug_reset","1")}}catch(e){}
+ try{l=JSON.parse(localStorage.getItem("ug_games")||"[]")}catch(e){}
+ try{if(DB){const s=await DB.collection("games").get();const m=new Map();s.docs.forEach(d=>{try{const x=JSON.parse(d.data().json);m.set(x.id,x)}catch(e){}});l.forEach(x=>m.set(x.id,x));l=[...m.values()]}}catch(e){}
+ return l.sort((a,b)=>a.t-b.t)}
+
+async function dash(){
+ mount(`<h1 style="font-size:2.2rem">Overall Results</h1><div class="card">Loading…</div>`);
+ const all=await loadAll();draw(all)}
+function draw(all){
+ const L=all.filter(g=>filt==="all"||(filt==="acc"?g.res==="Accepted":g.res==="Rejected"));
+ const acc=L.filter(g=>g.res==="Accepted"),pct=L.length?Math.round(acc.length/L.length*100):0;
+ const avg=acc.length?Math.round(acc.reduce((s,g)=>{const r=g.rounds.find(x=>x.accepted);return s+r.offer/r.pot*100},0)/acc.length):0;
+ const cnt=[1,2,3].map(n=>L.filter(g=>g.rd===n).length).concat(L.filter(g=>g.res==="Rejected").length),mx=Math.max(1,...cnt);
+ const cell=(g,n)=>{const r=g.rounds.find(x=>x.n===n);return r?`<span class="${r.accepted?"y":"n"}">${r.accepted?"✓":"✗"}</span> RM${r.offer}`:"–"};
+ mount(`<h1 style="font-size:2.2rem">Overall Results</h1>
+ <div class="fl">${[["all","◎","All"],["acc","✓","Accepted"],["rej","✗","Rejected"]].map(f=>`<div class="fb b${filt===f[0]?" on":""}" data-f="${f[0]}"><span>${f[1]}</span>${f[2]}</div>`).join("")}</div>
+ <div class="card"><div class="stats"><div>Games<b>${L.length}</b></div><div>Accepted<b>${pct}%</b></div><div>Avg offer<b>${avg}%</b></div></div>
+ <p style="margin-bottom:0;color:var(--mut);font-size:.85rem">Outcome by round (avg offer = offer ÷ pot in accepted games)</p>
+ ${["Accepted R1","Accepted R2","Accepted R3","Rejected"].map((t,i)=>`<div class="cr"><span style="width:92px">${t}</span><div class="bar"><i style="width:${cnt[i]/mx*100}%"></i></div><em>${cnt[i]}</em></div>`).join("")}</div>
+ <div class="card"><div class="wrap"><table><tr><th>#</th><th>R1</th><th>R2</th><th>R3</th><th>Result</th><th>P1</th><th>P2</th></tr>
+ ${L.map((g,i)=>`<tr><td>${i+1}</td><td>${cell(g,1)}</td><td>${cell(g,2)}</td><td>${cell(g,3)}</td><td class="${g.res==="Accepted"?"y":"n"}">${esc(g.res)}</td><td>RM${esc(g.a1)}</td><td>RM${esc(g.a2)}</td></tr>`).join("")||`<tr><td colspan="7">No games yet</td></tr>`}</table></div></div>
+ <button class="btn b" id="xl">⬇ Download Excel</button><button class="btn b" id="nw" style="background:#fff;color:var(--acc);box-shadow:none;border:2px solid var(--acc)">Back to start</button>`);
+ document.querySelectorAll(".fb").forEach(e=>e.onclick=()=>{filt=e.dataset.f;draw(all)});
+ $("xl").onclick=()=>excel(all);$("nw").onclick=()=>{S.demo={1:{},2:{}};S.rounds=[];intro()}}
+
+async function excel(all){
+ const rows=all.map((g,i)=>{const o={"Game ID":g.id,"Date":new Date(g.t).toLocaleString()};
+  [1,2].forEach(p=>Q.forEach((q,k)=>o[`P${p} Q${k+1} ${q.t.slice(0,28)}`]=g["d"+p][k]??""));
+  [1,2,3].forEach(n=>{const r=g.rounds.find(x=>x.n===n);o[`R${n} Proposer`]=r?"Player "+r.proposer:"";o[`R${n} Offer to other (RM)`]=r?r.offer:"";o[`R${n} Decision`]=r?(r.accepted?"Accepted":"Rejected"):""});
+  o["Final result"]=g.res;o["Player 1 final (RM)"]=g.a1;o["Player 2 final (RM)"]=g.a2;return o});
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),"Ultimatum Games");
+ const buf=XLSX.write(wb,{type:"array",bookType:"xlsx"}),blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+ try{const d=await claude.use("downloads");if(d){await d.save({filename:"ultimatum_game_results.xlsx",data:blob});return}}catch(e){}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ultimatum_game_results.xlsx";a.click()}
+intro();
+</script></body></html>
